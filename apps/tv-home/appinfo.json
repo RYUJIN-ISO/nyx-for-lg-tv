@@ -1,6 +1,6 @@
 {
   "id": "com.iso.atvhome",
-  "version": "0.40.2",
+  "version": "0.45.0",
   "vendor": "Iso",
   "type": "web",
   "main": "index.html",

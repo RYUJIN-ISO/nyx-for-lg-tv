@@ -17,7 +17,7 @@ scene in Home Assistant (by default `scene.movie`), the next press another one
 Needs Home Assistant in the same network and a **long-lived access token**:
 in Home Assistant, your profile, **Security**, **Long-lived access tokens**,
 **Create token**. `install.sh` asks for the address (for example
-`http://192.168.0.10:8123`) and the token. The token goes to the TV only (on
+`http://homeassistant.local:8123`) and the token. The token goes to the TV only (on
 stdin over SSH, then into `ha.json`, readable by root only), never into
 `setup.conf`, the NYX config or the page.
 

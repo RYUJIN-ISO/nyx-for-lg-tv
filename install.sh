@@ -285,7 +285,7 @@ if [ "$HA" = y ] && ! tv "grep -q '\"token\": *\"[A-Za-z0-9]' $DATA/ha.json" 2>/
     # The address and a token (Home Assistant: your profile > Security > Long-lived
     # access tokens) go to the TV only (ha.json, root only), never into setup.conf.
     say "Home Assistant lights"
-    read -rp "Home Assistant address (e.g. http://192.168.0.10:8123): " HA_URL
+    read -rp "Home Assistant address (e.g. http://homeassistant.local:8123): " HA_URL
     read -rsp "Long-lived access token (not shown): " HA_TOKEN; echo
     # (the token on stdin, so it never shows in a process list; tv() closes stdin)
     if [[ "$HA_URL" =~ ^https?://[A-Za-z0-9.-]+(:[0-9]+)?/?$ ]] &&
