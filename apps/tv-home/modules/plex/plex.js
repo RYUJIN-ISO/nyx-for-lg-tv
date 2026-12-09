@@ -338,12 +338,13 @@
       })
     ].concat(p.cwShow === 'plex' && plexTile() < 0 ? [{ info: true, label: t('plexOnPlexHint') }] :
              p.cwShow === 'up' ? [{ info: true, label: t('plexOnUpHint') }] : []).concat([
-      { label: t('plexPlayWith'), value: p.native ? 'PlxNative' : 'Plex', action: function () {
-        setPlex('player', p.native ? 'plex' : 'native'); refreshTop();
+      stepRow(t('plexPlayWith'), p.native ? 'PlxNative' : 'Plex', function (d) {
+        if (p.native === d > 0) return;   // already at that end
+        setPlex('player', d > 0 ? 'native' : 'plex'); refreshTop();
         // PlxNative needs no Plex kept ready: close the hidden copy (NYX is in front).
-        if (!p.native) exec('luna-send -n 1 luna://com.webos.applicationManager/closeByAppId \'{"id":"' + PLEX_LINK + '"}\'');
+        if (d > 0) exec('luna-send -n 1 luna://com.webos.applicationManager/closeByAppId \'{"id":"' + PLEX_LINK + '"}\'');
         else preload();
-      } }
+      })
     ]).concat(p.native ? [{ info: true, label: t('plexNativeHint') }] : []).concat([
       { label: t('plexRecent'), value: p.recent ? t('on') : t('off'), action: function () {
         setPlex('recent', !p.recent); refreshTop();
