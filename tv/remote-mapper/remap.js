@@ -135,7 +135,23 @@ function publish(entry) {
 
 function log(msg) { publish({ "t": Date.now(), "msg": String(msg) }); }
 
+// Home while NYX is already in front: LG hands the key to the app in front,
+// and a web app never gets it (only the pointer wakes up). Launching NYX
+// again sends it webOSRelaunch, which closes its menus like Home elsewhere.
+// LG's own handling still runs (NextPolicy).
+var HOME_APP = "com.iso.atvhome";
+function homeInFront(key, pressed, autoRepeat) {
+    try {
+        if (key !== Qt.Key_Super_L || pressed || autoRepeat) return;
+        if (typeof fullscreenView === "undefined" || fullscreenView.appId !== HOME_APP || !fullscreenView.activeFocus) return;
+        lunaCall.send("com.webos.applicationManager", "/launch", JSON.stringify({ "id": HOME_APP }));
+    } catch (e) {
+        log("home " + e);
+    }
+}
+
 function remapKeys(key, pressed, autoRepeat, deviceId) {
+    homeInFront(key, pressed, autoRepeat);
     try {
         var name = names()[key];
         if (learn && Date.now() > learnUntil) learn = false;
