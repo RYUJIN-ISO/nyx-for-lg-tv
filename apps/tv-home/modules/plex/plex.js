@@ -83,7 +83,7 @@
     // Older configs had cwOnPlex: true for 'plex'.
     var show = CW_SHOW.indexOf(p.cwShow) >= 0 ? p.cwShow : p.cwOnPlex ? 'plex' : 'always';
     return { continue: p.continue !== false, cwShow: show, recent: !!p.recent, sections: p.sections || [],
-             preload: p.preload !== false, native: p.player === 'native' };
+             preload: p.preload !== false, player: p.player === 'native' ? 'native' : 'plex' };
   }
   function setPlex(key, value) {
     var c = cfg();
@@ -298,7 +298,7 @@
 
   function preload() {
     clearTimeout(preloadTimer);
-    if (!plexCfg().preload || plexCfg().native) return;
+    if (!plexCfg().preload || plexCfg().player === 'native') return;
     preloadTimer = setTimeout(function () {
       if (!document.hidden) plexPy('preload');
     }, PRELOAD_DELAY);
@@ -306,7 +306,7 @@
 
   // resume: play from where it was left; otherwise show the title's page.
   function openPlex(it, resume) {
-    var native = plexCfg().native;
+    var native = plexCfg().player === 'native';
     plexPy((resume ? 'play ' : 'open ') + it.key + (native ? ' native' : ''), function (r) {
       if (!r || !r.ok) launch({ id: PLEX_APP, store: native });
     });
@@ -324,7 +324,7 @@
 
   // Its settings, under its switch in Settings > Features.
   function plexRows() {
-    var p = plexCfg();
+    var p = plexCfg(), native = p.player === 'native';
     return [
       { label: t('plexAccount'), chevron: true, action: openAccount,
         value: account === null ? '…' : account ? account.user : t('plexSignedOut') },
@@ -338,19 +338,19 @@
       })
     ].concat(p.cwShow === 'plex' && plexTile() < 0 ? [{ info: true, label: t('plexOnPlexHint') }] :
              p.cwShow === 'up' ? [{ info: true, label: t('plexOnUpHint') }] : []).concat([
-      stepRow(t('plexPlayWith'), p.native ? 'PlxNative' : 'Plex', function (d) {
-        if (p.native === d > 0) return;   // already at that end
+      stepRow(t('plexPlayWith'), native ? 'PlxNative' : 'Plex', function (d) {
+        if (native === d > 0) return;   // already at that end
         setPlex('player', d > 0 ? 'native' : 'plex'); refreshTop();
         // PlxNative needs no Plex kept ready: close the hidden copy (NYX is in front).
         if (d > 0) exec('luna-send -n 1 luna://com.webos.applicationManager/closeByAppId \'{"id":"' + PLEX_LINK + '"}\'');
         else preload();
       })
-    ]).concat(p.native ? [{ info: true, label: t('plexNativeHint') }] : []).concat([
+    ]).concat(native ? [{ info: true, label: t('plexNativeHint') }] : []).concat([
       { label: t('plexRecent'), value: p.recent ? t('on') : t('off'), action: function () {
         setPlex('recent', !p.recent); refreshTop();
         if (!p.recent) refreshRows(function () { refreshTop(); });   // posters are fetched when switched on
       } }
-    ]).concat(p.native ? [] : [
+    ]).concat(native ? [] : [
       { label: t('plexPreload'), value: p.preload ? t('on') : t('off'), action: function () {
         setPlex('preload', !p.preload); refreshTop();
         // Off also closes the hidden copy (NYX is in front, so it isn't in use).
@@ -563,7 +563,7 @@
     // The Plex app tile opens the copy kept ready; true when Plex handled it.
     launch: function (app) {
       if (app.id !== PLEX_APP || app.store) return false;
-      if (plexCfg().native) {
+      if (plexCfg().player === 'native') {
         luna('luna://com.webos.applicationManager/launch', { id: PLXNATIVE }, function (res) {
           if (res.returnValue === false) launch({ id: PLEX_APP, store: true });
         });
