@@ -17,9 +17,13 @@
 // (plex.py preload) a few seconds after NYX is shown, so Plex opens at
 // once; Settings > Plex > Keep Plex ready turns this off. If plex.py can't
 // start, the store app opens instead.
+// Settings > Plex > Play with > PlxNative: the cards and the Plex tile open
+// PlxNative (a native Plex app from the Homebrew Channel) through its launch
+// link instead, and nothing is kept ready.
 (function () {
   var PLEX_APP = 'cdp-30';        // the Plex app from LG's store
   var PLEX_LINK = 'com.iso.plexlink';
+  var PLXNATIVE = 'com.beb.plxnative';   // PlxNative (Homebrew Channel), Settings > Plex > Play with
   var PRELOAD_DELAY = 4000;       // let NYX finish loading first
   var CW_STEP = 448 + 32;         // card width + gap
   var RECENT_H = 500;
@@ -39,7 +43,8 @@
       plexSignIn: 'Sign in to Plex', plexSignInHint: 'On your phone or computer, open plex.tv/link and enter this code.',
       plexSignInFailed: 'Plex could not be reached. Go back and try again.',
       plexSignOut: 'Sign out', plexSignOutQ: 'Sign out of Plex?',
-      plexSignOutSub: 'The Plex rows disappear until you sign in again. To also revoke this TV, remove "NYX" from the authorized devices on plex.tv.'
+      plexSignOutSub: 'The Plex rows disappear until you sign in again. To also revoke this TV, remove "NYX" from the authorized devices on plex.tv.',
+      plexPlayWith: 'Play with', plexNativeHint: 'PlxNative (from the Homebrew Channel) plays Dolby Vision and Atmos directly. Cards and the Plex tile open it.'
     },
     de: {
       plexTitle: 'Plex', plexContinue: 'Weiterschauen', plexMinLeft: 'noch {0} Min.', plexEpisode: 'S{0} · F{1}',
@@ -54,7 +59,8 @@
       plexSignIn: 'Bei Plex anmelden', plexSignInHint: 'Öffne auf dem Handy oder Computer plex.tv/link und gib diesen Code ein.',
       plexSignInFailed: 'Plex ist nicht erreichbar. Geh zurück und versuch es noch einmal.',
       plexSignOut: 'Abmelden', plexSignOutQ: 'Von Plex abmelden?',
-      plexSignOutSub: 'Die Plex-Reihen verschwinden, bis du dich wieder anmeldest. Um diesen TV auch zu sperren, entferne „NYX“ aus den autorisierten Geräten auf plex.tv.'
+      plexSignOutSub: 'Die Plex-Reihen verschwinden, bis du dich wieder anmeldest. Um diesen TV auch zu sperren, entferne „NYX“ aus den autorisierten Geräten auf plex.tv.',
+      plexPlayWith: 'Abspielen mit', plexNativeHint: 'PlxNative (aus dem Homebrew Channel) spielt Dolby Vision und Atmos direkt. Karten und die Plex-Kachel öffnen es.'
     }
   };
 
@@ -77,7 +83,7 @@
     // Older configs had cwOnPlex: true for 'plex'.
     var show = CW_SHOW.indexOf(p.cwShow) >= 0 ? p.cwShow : p.cwOnPlex ? 'plex' : 'always';
     return { continue: p.continue !== false, cwShow: show, recent: !!p.recent, sections: p.sections || [],
-             preload: p.preload !== false };
+             preload: p.preload !== false, player: p.player === 'native' ? 'native' : 'plex' };
   }
   function setPlex(key, value) {
     var c = cfg();
@@ -98,7 +104,7 @@
   function plexTile() {
     for (var i = 0; i < Math.min(COLS, mainGrid.entries.length); i++) {
       var e = mainGrid.entries[i];
-      if (e.type === 'app' && e.id === PLEX_APP) return i;
+      if (e.type === 'app' && (e.id === PLEX_APP || e.id === PLXNATIVE)) return i;
     }
     return -1;
   }
@@ -120,8 +126,8 @@
   }
   function plexPy(args, cb) {
     // Runs as root through a shell, and keys come from the Plex server: only
-    // commands, numbers and commas may pass (plex.py checks them again).
-    if (!/^[a-z-]+( [0-9,]*)?( recent)?$/.test(args)) { if (cb) cb(null); return; }
+    // commands, numbers, commas and the words recent/native may pass (plex.py checks them again).
+    if (!/^[a-z-]+( [0-9,]*)?( recent| native)?$/.test(args)) { if (cb) cb(null); return; }
     exec('python3 ' + APP_DIR + 'plex.py ' + args, function (res) {
       var r = null;
       try { r = JSON.parse(res.stdoutString || ''); } catch (e) {}
@@ -292,7 +298,7 @@
 
   function preload() {
     clearTimeout(preloadTimer);
-    if (!plexCfg().preload) return;
+    if (!plexCfg().preload || plexCfg().player === 'native') return;
     preloadTimer = setTimeout(function () {
       if (!document.hidden) plexPy('preload');
     }, PRELOAD_DELAY);
@@ -300,8 +306,9 @@
 
   // resume: play from where it was left; otherwise show the title's page.
   function openPlex(it, resume) {
-    plexPy((resume ? 'play ' : 'open ') + it.key, function (r) {
-      if (!r || !r.ok) launch({ id: PLEX_APP });
+    var native = plexCfg().player === 'native';
+    plexPy((resume ? 'play ' : 'open ') + it.key + (native ? ' native' : ''), function (r) {
+      if (!r || !r.ok) launch({ id: PLEX_APP, store: native });
     });
   }
 
@@ -317,7 +324,7 @@
 
   // Its settings, under its switch in Settings > Features.
   function plexRows() {
-    var p = plexCfg();
+    var p = plexCfg(), native = p.player === 'native';
     return [
       { label: t('plexAccount'), chevron: true, action: openAccount,
         value: account === null ? '…' : account ? account.user : t('plexSignedOut') },
@@ -331,16 +338,26 @@
       })
     ].concat(p.cwShow === 'plex' && plexTile() < 0 ? [{ info: true, label: t('plexOnPlexHint') }] :
              p.cwShow === 'up' ? [{ info: true, label: t('plexOnUpHint') }] : []).concat([
+      stepRow(t('plexPlayWith'), native ? 'PlxNative' : 'Plex', function (d) {
+        if (native === d > 0) return;   // already at that end
+        setPlex('player', d > 0 ? 'native' : 'plex'); refreshTop();
+        // PlxNative needs no Plex kept ready: close the hidden copy (NYX is in front).
+        if (d > 0) exec('luna-send -n 1 luna://com.webos.applicationManager/closeByAppId \'{"id":"' + PLEX_LINK + '"}\'');
+        else preload();
+      })
+    ]).concat(native ? [{ info: true, label: t('plexNativeHint') }] : []).concat([
       { label: t('plexRecent'), value: p.recent ? t('on') : t('off'), action: function () {
         setPlex('recent', !p.recent); refreshTop();
         if (!p.recent) refreshRows(function () { refreshTop(); });   // posters are fetched when switched on
-      } },
+      } }
+    ]).concat(native ? [] : [
       { label: t('plexPreload'), value: p.preload ? t('on') : t('off'), action: function () {
         setPlex('preload', !p.preload); refreshTop();
         // Off also closes the hidden copy (NYX is in front, so it isn't in use).
         if (p.preload) exec('luna-send -n 1 luna://com.webos.applicationManager/closeByAppId \'{"id":"' + PLEX_LINK + '"}\'');
         else preload();
-      } },
+      } }
+    ]).concat([
       { label: t('plexLibraries'), chevron: true, action: openLibraries },
       { label: t('plexRefresh'), action: function () {
         status = { at: 0, error: '' }; refreshTop();
@@ -546,6 +563,12 @@
     // The Plex app tile opens the copy kept ready; true when Plex handled it.
     launch: function (app) {
       if (app.id !== PLEX_APP || app.store) return false;
+      if (plexCfg().player === 'native') {
+        luna('luna://com.webos.applicationManager/launch', { id: PLXNATIVE }, function (res) {
+          if (res.returnValue === false) launch({ id: PLEX_APP, store: true });
+        });
+        return true;
+      }
       luna('luna://com.webos.applicationManager/launch', { id: PLEX_LINK }, function (res) {
         if (res.returnValue === false) launch({ id: PLEX_APP, store: true });
       });

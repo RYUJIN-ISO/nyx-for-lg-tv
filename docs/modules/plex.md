@@ -42,7 +42,8 @@ Settings, **Features**, **Plex**:
 | **Account** | Sign in, or see who is signed in and sign out |
 | **Continue Watching** / **New in your libraries** | Show or hide each row |
 | **Show Continue Watching** | **Always**; **When Plex is selected**: the row fades in only while the Plex tile has the focus, like the Apple TV's top shelf (the Plex tile has to be in the first row); **On Up**: hidden until Up from the first row moves into it |
-| **Keep Plex ready** | Keeps Plex started in the background (on). Off frees the memory |
+| **Play with** | **Plex** (LG's store app) or **PlxNative**, a native Plex app from the Homebrew Channel. PlxNative plays Dolby Vision and E-AC3 Atmos directly; the cards and the Plex tile then open it at the title, and nothing is kept in the background |
+| **Keep Plex ready** | Keeps Plex started in the background (on). Off frees the memory. Not shown with PlxNative |
 | **Libraries** | Which libraries the rows show (all movie and show libraries by default) |
 | **Refresh now** | Fetches the rows now (otherwise every time NYX appears, at most once a minute) |
 
