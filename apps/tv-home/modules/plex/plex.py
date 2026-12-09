@@ -11,6 +11,9 @@
 #   plex.py play <ratingKey>    open Plex and resume that item
 #   plex.py open <ratingKey>    open Plex on that item's page
 #                               (both return at once; the result goes to DATA/plex-play.log)
+#   plex.py play|open <ratingKey> native
+#                               the same in PlxNative (Homebrew Channel) through its launch
+#                               link; prints {ok} or {error} once the app manager answers
 #   plex.py preload             start Plex hidden unless it's running, so the above and
 #                               the Plex tile don't wait for its ~10 s start
 #   plex.py account             print {user, server} or {error}
@@ -50,6 +53,7 @@ CONTINUE_MAX = 10
 RECENT_MAX = 12
 PLEX_TV = 'https://plex.tv/api/v2'
 PLEX_LINK = 'com.iso.plexlink'      # apps/plex-link: the Plex web app as an inspectable developer app
+PLXNATIVE = 'com.beb.plxnative'    # PlxNative, a native Plex app from the Homebrew Channel (optional)
 PLEX_PAGE = 'app.plex.tv/tv-v5-webos'
 PLAY_LOG = os.path.join(DATA, 'plex-play.log')
 READY_WAIT = 60
@@ -275,6 +279,14 @@ def preload():
     return bool(luna_send('luna://com.webos.applicationManager/launch', {'id': PLEX_LINK, 'preload': 'full'}).get('returnValue'))
 
 
+def show_native(key, resume):
+    """Opens PLXNATIVE on key through its launch link: playing from its resume point or its page."""
+    sid = server(open(TOKEN_FILE).read().strip())[2]
+    link = {'server': sid, 'ratingKey': key, 'action': 'play' if resume else 'open'}
+    res = luna_send('luna://com.webos.applicationManager/launch', {'id': PLXNATIVE, 'params': {'plex': link}})
+    return {'ok': True} if res.get('returnValue') else {'error': 'PlxNative did not start'}
+
+
 def show(key, resume):
     """Opens Plex (as PLEX_LINK) on key: playing from where it was left (resume) or its page; returns what happened."""
     import devtools
@@ -420,6 +432,13 @@ def main():
         key = sys.argv[2] if len(sys.argv) > 2 else ''
         if not key.isdigit():
             print(json.dumps({'error': 'bad key'}))
+            return
+        if len(sys.argv) > 3 and sys.argv[3] == 'native':
+            try:
+                res = show_native(key, cmd == 'play')
+            except Exception as e:
+                res = {'error': type(e).__name__}
+            print(json.dumps(res))
             return
         subprocess.Popen([sys.executable, os.path.abspath(__file__), cmd + '-now', key], stdin=subprocess.DEVNULL,
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
