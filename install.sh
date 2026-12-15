@@ -19,7 +19,7 @@ REUSE=0
 
 # Everything that can be chosen, in the order of the checklist. The ones
 # after LAUNCHER up to PRINTS are parts of NYX and need it.
-MODULES="LAUNCHER FRAME PLEX LIGHT HA AVR INPUTS REMOTE PRINTS ADBLOCK DEBLOAT APP_TRIM TELNET_OFF"
+MODULES="LAUNCHER FRAME PLEX LIGHT HA AVR INPUTS REMOTE PRINTS UPDATE_LOCK ADBLOCK DEBLOAT APP_TRIM TELNET_OFF"
 PART_OF_HOME="FRAME PLEX LIGHT HA AVR INPUTS REMOTE PRINTS"
 
 label() {
@@ -33,6 +33,7 @@ label() {
         INPUTS)     echo "  Inputs menu: all inputs (HDMI) with their names and signal, on a remote button" ;;
         REMOTE)     echo "  Remote buttons: give Netflix, Prime, Mic, colour keys ... any app or action" ;;
         PRINTS)     echo "  Museum prints: 16 public-domain paintings as wallpapers (about 49 MB)" ;;
+        UPDATE_LOCK) echo "Update lock: no LG firmware updates or update prompts (replaces Homebrew Channel's"  ;;
         ADBLOCK)    echo "Privacy lock: block LG's ad, tracking and ACR servers on the TV (locks the LG Store;" ;;
         DEBLOAT)    echo "Stop LG's tracking and profiling background services" ;;
         APP_TRIM)   echo "Keep only the current and previous app in memory (faster)" ;;
@@ -42,6 +43,7 @@ label() {
 # Second lines for the checklist (where one line isn't enough).
 label2() {
     case $1 in
+        UPDATE_LOCK) echo "\"Block system updates\"; a System Updates switch in NYX opens them until restart)" ;;
         ADBLOCK) echo "an App Store switch opens it until you leave it). Skip it with a Pi-hole or similar." ;;
     esac
 }
@@ -51,10 +53,10 @@ preset() {
     for m in $MODULES; do printf -v "$m" n; done
     for m in $on; do printf -v "$m" y; done
 }
-PRESET_RECOMMENDED="LAUNCHER FRAME PLEX INPUTS REMOTE PRINTS ADBLOCK DEBLOAT APP_TRIM TELNET_OFF"
+PRESET_RECOMMENDED="LAUNCHER FRAME PLEX INPUTS REMOTE PRINTS UPDATE_LOCK ADBLOCK DEBLOAT APP_TRIM TELNET_OFF"
 PRESET_EVERYTHING=$MODULES
-PRESET_PIHOLE="LAUNCHER FRAME PLEX INPUTS REMOTE PRINTS DEBLOAT APP_TRIM TELNET_OFF"
-PRESET_MINIMAL="LAUNCHER TELNET_OFF"
+PRESET_PIHOLE="LAUNCHER FRAME PLEX INPUTS REMOTE PRINTS UPDATE_LOCK DEBLOAT APP_TRIM TELNET_OFF"
+PRESET_MINIMAL="LAUNCHER UPDATE_LOCK TELNET_OFF"
 
 part_of_home() { case " $PART_OF_HOME " in *" $1 "*) return 0 ;; esac; return 1; }
 
@@ -74,7 +76,7 @@ checklist() {
         done
         echo
         echo "  Presets: r) recommended   e) everything   p) Pi-hole user (all but the privacy lock)"
-        echo "           m) minimal (NYX only)"
+        echo "           m) minimal (NYX and the update lock)"
         read -rp "  Numbers to switch (e.g. 4 5), a preset letter, or Enter when done: " a
         [ -z "$a" ] && return
         case "$a" in
@@ -135,6 +137,8 @@ ON_TV=$(installed_modules)
 # part of NYX, the AV receiver button was a setting (keep it where it is on).
 if [ -f "$CONF" ]; then
     : "${FRAME:=$LAUNCHER}" "${PLEX:=$LAUNCHER}"
+    # The update lock came later; it protects root, so it is on unless chosen off.
+    : "${UPDATE_LOCK:=y}"
     if [ -z "$AVR" ]; then
         AVR=n
         tv "grep -q '\"avrButton\": *true' $DATA/config.json" 2>/dev/null && AVR=y
@@ -176,6 +180,7 @@ AVR=$AVR
 INPUTS=$INPUTS
 REMOTE=$REMOTE
 PRINTS=$PRINTS
+UPDATE_LOCK=$UPDATE_LOCK
 ADBLOCK=$ADBLOCK
 DEBLOAT=$DEBLOAT
 APP_TRIM=$APP_TRIM
@@ -215,6 +220,7 @@ for m in $REMOVE; do
         PLEX)     remove_plex ;;
         LIGHT)    remove_light ;;
         INPUTS)   remove_inputs ;;
+        UPDATE_LOCK) remove_update_lock ;;
         REMOTE)   remove_remote ;;
         ADBLOCK)  remove_adblock ;;
         DEBLOAT)  remove_debloat ;;
@@ -235,6 +241,7 @@ if [ "$LAUNCHER" = y ]; then
     [ "$PLEX" = y ]   && mods="$mods plex"
     [ "$LIGHT" = y ]  && mods="$mods hue"
     [ "$ADBLOCK" = y ] && mods="$mods store"
+    [ "$UPDATE_LOCK" = y ] && mods="$mods updates"
     [ "$FRAME" = y ]  && mods="$mods frame"
     [ "$HA" = y ]     && mods="$mods ha"
     [ "$AVR" = y ]    && mods="$mods avr"
@@ -340,6 +347,21 @@ if [ "$REMOTE" = y ]; then
     put tv/init.d/86-remote-mapper "$WB/init.d/86-remote-mapper" 755
     tv "[ -f $WB/remote-mapper/map.json ] || echo '{\"buttons\":{}}' > $WB/remote-mapper/map.json"
     tv "sh $WB/remote-mapper/remote-mapper.sh apply" > /dev/null || warn "the mapper is not active yet; it starts after the next reboot"
+fi
+
+# Before the privacy lock: it makes /etc/hosts writable and sets the line
+# store-mode.sh keeps.
+if [ "$UPDATE_LOCK" = y ]; then
+    say "update lock (LG firmware updates and update prompts)"
+    put tv/update-lock.sh "$WB/update-lock.sh" 755
+    put tv/update-guard.py "$WB/update-guard.py" 755
+    put tv/init.d/55-update-lock "$WB/init.d/55-update-lock" 755
+    tv "sh $WB/update-lock.sh apply" > /dev/null || warn "the update lock is not active yet; it starts after the next reboot"
+    if tv "test -e /var/luna/preferences/webosbrew_block_updates"; then
+        say "Homebrew Channel's \"Block system updates\" is not needed any more: you can switch it off (Homebrew Channel, Settings)"
+    fi
+elif ! tv "test -e /var/luna/preferences/webosbrew_block_updates"; then
+    warn "nothing blocks LG's firmware updates on this TV: an update can remove root (choose the update lock)"
 fi
 
 if [ "$ADBLOCK" = y ]; then

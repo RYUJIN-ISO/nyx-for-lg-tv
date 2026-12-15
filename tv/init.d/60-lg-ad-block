@@ -2,6 +2,13 @@
 # Appends the LG ACR/ad/telemetry block list to /etc/hosts on every boot.
 # Source: hugobatista/lg-tv-ad-block (base/safe layer)
 BLOCKLIST="/var/lib/webosbrew/lg-ad-block-hosts.txt"
-if [ -f "$BLOCKLIST" ]; then
-    grep -v "^#" "$BLOCKLIST" | grep -v "^$" >> /etc/hosts
+MARK='# This file is dynamically regenerated on boot by webosbrew'
+[ -f "$BLOCKLIST" ] || exit 0
+# /etc/hosts is read-only: the update lock (55) or Homebrew Channel's
+# "Block system updates" normally mounted a writable copy already.
+if ! grep -q ' /etc/hosts ' /proc/mounts; then
+    cp /etc/hosts /tmp/hosts && mount --bind /tmp/hosts /etc/hosts || exit 0
 fi
+# store-mode.sh keeps what is above this line when it opens the Store.
+grep -q "^$MARK" /etc/hosts || printf '\n%s (NYX privacy lock)\n' "$MARK" >> /etc/hosts
+grep -v "^#" "$BLOCKLIST" | grep -v "^$" >> /etc/hosts

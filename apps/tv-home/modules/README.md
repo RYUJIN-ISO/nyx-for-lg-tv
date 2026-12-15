@@ -21,6 +21,7 @@ config either way; the core keeps config keys it doesn't know.
 | `plex` | Continue Watching / New rows and their settings | `apps/plex-link` |
 | `hue` | Light button, rooms and lights, room cards | `apps/hue-light` |
 | `store` | Settings, App Store (part of the privacy lock, not in Features) | `tv/store-mode.sh` |
+| `updates` | Settings, System Updates (part of the update lock, not in Features) | `tv/update-lock.sh`, `tv/update-guard.py`, `tv/init.d/55-update-lock` |
 | `frame` | Picture Frame card and settings, screensaver guard | `tv/init.d/87-frame-saver` |
 | `avr` | AV receiver button (its switch is `config.avrButton`) | – |
 | `inputs` | Inputs menu: AI button switch, Remote Buttons action | `apps/inputs-overlay` |

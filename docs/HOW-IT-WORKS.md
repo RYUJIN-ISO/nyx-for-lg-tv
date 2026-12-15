@@ -25,6 +25,7 @@ is in two places, plus `/tmp` for things that should vanish at reboot:
 | `/media/developer/atvhome-screens/` | screen-size copies of the pictures (made by NYX) | NYX |
 | `/var/lib/webosbrew/remote-mapper/` | the key filter and your button map | Remote Buttons |
 | `/var/lib/webosbrew/hue-scene.conf`, `hue-scene.mode` | Hue pairing and button setup | Philips Hue |
+| `/var/lib/webosbrew/update-lock.sh`, `update-guard.py` | update block, guard against LG's update screens | update lock |
 | `/var/lib/webosbrew/lg-ad-block-hosts.txt`, `store-mode.sh` | block list, store switch | privacy lock |
 | `/var/lib/webosbrew/debloat.sh`, `debloat.conf`, `debloat-stub` | service block | tracking services |
 | `/var/lib/webosbrew/app-trim.sh` | app watcher | app trimming |
@@ -42,6 +43,7 @@ script here returns at once and does its slow work in the background:
 | Script | Does | Module |
 |---|---|---|
 | `50-keep-web-apps` | stops LG restarting the web-app manager about 80 s after boot, which would close NYX (runtime drop-in for `lsm-ready.service`) | NYX |
+| `55-update-lock` | makes `/etc/hosts` writable and blocks LG's update servers (instant); sets LG's update settings and starts the guard in the background | update lock |
 | `60-lg-ad-block` | adds the block list to `/etc/hosts` (instant) | privacy lock |
 | `80-debloat` | after 45 s, stops the selected LG services (`debloat.sh apply`) | tracking services |
 | `85-app-trim` | after 60 s, starts the app watcher (`app-trim.sh`) | app trimming |

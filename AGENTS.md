@@ -29,8 +29,10 @@ words, run the installer and check the result.
 
 1. The TV is rooted with Homebrew Channel and SSH key login works:
    `ssh <host> true` (docs/PREREQUISITES.md walks through it).
-2. Homebrew Channel's **Block system updates** is on (otherwise an LG update
-   can silently remove root).
+2. Until NYX is installed, Homebrew Channel's **Block system updates** is on
+   (otherwise an LG update can silently remove root). NYX's update lock
+   (`UPDATE_LOCK`, always recommended) replaces it and blocks more; after the
+   install it can be switched off in Homebrew Channel.
 3. The computer has `ssh`, `python3`, `curl` and `ar`.
 
 ## 3. The setup questions
@@ -49,6 +51,7 @@ the **recommended** preset. They map to the keys in `setup.conf`:
 | ...a button that sends the sound to an AV receiver on HDMI eARC? | `AVR` | n |
 | ...remappable remote buttons (set up later in NYX's Settings)? | `REMOTE` | y |
 | ...the 16 museum prints (public-domain paintings, about 49 MB) as wallpapers? | `PRINTS` | y |
+| **Update lock**: no LG firmware updates or update prompts until they open it in NYX? Keep it, it protects root | `UPDATE_LOCK` | y |
 | **Privacy lock**: block LG's ad, tracking and ACR servers on the TV? See below | `ADBLOCK` | y |
 | Stop LG's tracking and profiling services on the TV? | `DEBLOAT` | y |
 | ...does anyone use **voice search** with the mic button? (y keeps it) | `KEEP_VOICE` | n |

@@ -13,7 +13,10 @@ NYX needs root access on the TV. The usual way on webOS 22 to 25:
    back afterwards. Background reading: [rootmy.tv](https://rootmy.tv),
    [webosbrew.org](https://www.webosbrew.org).
 3. **Right away**, open Homebrew Channel, Settings and turn on **Block system
-   updates**. An LG firmware update silently removed root on a test TV.
+   updates**. An LG firmware update silently removed root on a test TV. It
+   is a stopgap until NYX is installed: NYX's [update lock](modules/update-lock.md)
+   blocks more (Homebrew Channel's switch misses the webOS upgrade offers),
+   and after installing you can switch Homebrew Channel's off again.
 4. **Turn on SSH** in the same settings. The first login is `root` with the
    password `alpine`.
 5. **Add your SSH key.** This also switches the `alpine` password off:

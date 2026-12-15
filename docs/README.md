@@ -17,6 +17,7 @@
 | [Remote Buttons](modules/remote-buttons.md) | any app or action on the remote's buttons |
 | [Home Assistant lights](modules/home-assistant.md) | Light button: Movie, then Relaxed |
 | [AV receiver button](modules/av-receiver.md) | sound to the receiver with one press |
+| [Update lock](modules/update-lock.md) | no LG firmware updates or update prompts; System Updates switch |
 | [Privacy lock](modules/privacy-lock.md) | LG's ad, tracking and ACR servers blocked; App Store switch |
 | [Tracking services](modules/tracking-services.md) | LG's tracking services stopped (the exact list) |
 | [App trimming](modules/app-trim.md) | two apps in memory instead of LG's preloads |

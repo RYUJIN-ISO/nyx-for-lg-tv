@@ -65,7 +65,7 @@ EOF
 }
 
 # NYX's modules in the order they appear (Settings rows, top buttons).
-HOME_MODULES="remote plex hue ha store frame avr inputs"
+HOME_MODULES="remote plex hue ha store updates frame avr inputs"
 
 # stage_home <out dir> <module...>: NYX with only these modules, ready
 # for install_app. modules/<m>/<m>.js and <m>.css are joined into modules.js
@@ -139,7 +139,8 @@ installed_modules() {
         t LAUNCHER $APPS_DIR/$HOME_APP; t FRAME $WB/init.d/87-frame-saver
         t PLEX $APPS_DIR/$PLEX_LINK_APP; t LIGHT $APPS_DIR/$LIGHT_APP
         t INPUTS $APPS_DIR/$INPUTS_APP
-        t REMOTE $WB/init.d/86-remote-mapper; t ADBLOCK $WB/init.d/60-lg-ad-block
+        t REMOTE $WB/init.d/86-remote-mapper; t UPDATE_LOCK $WB/init.d/55-update-lock
+        t ADBLOCK $WB/init.d/60-lg-ad-block
         t DEBLOAT $WB/init.d/80-debloat; t APP_TRIM $WB/init.d/85-app-trim; true"
 }
 
@@ -191,6 +192,12 @@ remove_adblock() {
             rm -f /tmp/adblock.lines /tmp/hosts.new; fi
         rm -f $WB/init.d/60-lg-ad-block \$L $WB/store-mode.sh; true"
     remove_app "$UPDATES_APP"
+}
+# Its own hosts lines go at once (Homebrew Channel's stay); LG's update
+# settings stay as they are (automatic updates off).
+remove_update_lock() {
+    tv "[ -f $WB/update-lock.sh ] && sh $WB/update-lock.sh remove
+        rm -f $WB/init.d/55-update-lock $WB/update-lock.sh $WB/update-guard.py; true"
 }
 remove_debloat() {
     tv "[ -f $WB/debloat.sh ] && sh $WB/debloat.sh lift > /dev/null 2>&1
