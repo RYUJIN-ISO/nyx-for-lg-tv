@@ -28,20 +28,27 @@ At every boot, and whenever it is locked again:
    (`/mnt/lg/cmn_data/swupdate/Image_Update_Info.xml`,
    `Package_Update_Info.xml`) and sets the flag LG itself writes when
    automatic updates are declined (`.disagreeAutoUpdate`).
-4. **Closes LG's update screens** if they come up anyway: Software Update
-   (`com.webos.app.softwareupdate`) and the webOS Re:New upgrade offer
-   (`com.webos.app.renewupdate`). `update-guard.py` waits on the TV's
-   foreground-app events; it does nothing in between.
+4. **Closes LG's update screens and upgrade alerts** if they come up anyway:
+   Software Update (`com.webos.app.softwareupdate`), the webOS Re:New app
+   (`com.webos.app.renewupdate`) and the updater's modal "You can upgrade the
+   OS from webOS 25 to webOS 26" alert (an alert from `com.webos.service.update`
+   whose button starts an update or opens Re:New; its other alerts stay).
+   `update-guard.py` waits on the TV's foreground-app and new-alert events; it
+   does nothing in between.
 
 ## Why Homebrew Channel's block isn't enough
 
 Found on LG G4 TVs on webOS 10.2 and 10.3 (webOS 25), which kept asking to
 upgrade to webOS 26 although the block was on:
 
-- It blocks only `snu`, `su`, `su-dev` and `su-ssl.lge.com`. The upgrade
-  offer comes through **`nsu.lge.com`** (`luna://com.webos.service.update/getStatus`
-  showed `platformUpgrade: true`, `nextPlatformVersion: 26.0` a minute after
-  boot).
+- It blocks only `snu`, `su`, `su-dev` and `su-ssl.lge.com`; the updater
+  also uses `nsu.lge.com` and `snu-dev.lge.com`.
+- No hosts block can stop the upgrade offer completely: the updater also
+  checks through LG's general smart-TV server (`update/getServerType` says
+  `sdp`), which apps and the store need, and it does so before Homebrew
+  Channel runs any boot hook. The offer (`getStatus`: `platformUpgrade: true`,
+  `nextPlatformVersion: 26.0`) then shows as a modal alert about 30 s after
+  power-on. That's why the guard closes it.
 - It writes `softwareUpdateEnable` as a JSON `false`, but LG defines the
   setting as the words `"true"` / `"false"`. One minute after boot the
   setting read `"true"` again, and *Automatic update* was `on`, which the
@@ -50,8 +57,8 @@ upgrade to webOS 26 although the block was on:
 ## Updating on purpose
 
 > **Not tested on a TV yet.** Locking is tested (LG G4, webOS 10.3: servers
-> blocked, settings off, the Re:New upgrade screen closed 0.23 s after it
-> appeared). Opening it for an update is not. If LG's Software Update closes
+> blocked, settings off, the Re:New app closed 0.23 s after it appeared, an
+> upgrade-style alert closed after 26 ms, other alerts left alone). Opening it for an update is not. If LG's Software Update closes
 > by itself or finds no update while it should be open, check
 > `ssh <tv> sh /var/lib/webosbrew/update-lock.sh status` (should say `open`),
 > look at `/tmp/update-guard.log`, and please report it.

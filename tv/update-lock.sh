@@ -73,7 +73,8 @@ scrub() {
     [ -d "$UPD" ] && touch "$UPD/.disagreeAutoUpdate"
 }
 
-# update-guard.py closes LG's update screens while locked (one copy runs).
+# update-guard.py closes LG's update screens and upgrade alerts while locked
+# (one copy runs). Started first thing at boot: the alert comes ~30 s after power-on.
 guard() {
     [ -f "$GUARD" ] && setsid python3 "$GUARD" > /dev/null 2>&1 < /dev/null &
 }
