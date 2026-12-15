@@ -31,17 +31,17 @@
     confirmSheet(t('updatesQ'), t('updatesWarn'), t('updatesYes'), function () { set(true); });
   }
 
-  INFO.settings.lines.push({ en: 'System Updates: LG firmware updates stay locked until you open them (until the TV restarts)', de: 'Systemupdates: LG-Firmware-Updates bleiben gesperrt, bis du sie öffnest (bis zum Neustart)' });
+  INFO.settings.lines.push({ en: 'System Updates: LG firmware updates stay locked until you open them (until the TV restarts). Opening is not tested on a TV yet', de: 'Systemupdates: LG-Firmware-Updates bleiben gesperrt, bis du sie öffnest (bis zum Neustart). Öffnen ist noch nicht auf einem TV getestet' });
 
   addModule({
     id: 'updates',
     strings: {
       en: { sysUpdates: 'System Updates', updatesLocked: 'Locked', updatesOpen: 'Open until restart',
         updatesQ: 'Allow LG system updates?', updatesYes: 'Allow until restart',
-        updatesWarn: 'LG\'s Software Update opens. A firmware update can remove root, and NYX with it: check first that the new firmware can be rooted.' },
+        updatesWarn: 'LG\'s Software Update opens. A firmware update can remove root, and NYX with it: check first that the new firmware can be rooted. Not tested on a TV yet: if Software Update closes by itself or finds nothing, the lock may still be on (see the Update lock page).' },
       de: { sysUpdates: 'Systemupdates', updatesLocked: 'Gesperrt', updatesOpen: 'Offen bis Neustart',
         updatesQ: 'LG-Systemupdates erlauben?', updatesYes: 'Bis zum Neustart erlauben',
-        updatesWarn: 'LGs Software-Update öffnet sich. Ein Firmware-Update kann Root entfernen und NYX damit: prüfe vorher, ob die neue Firmware gerootet werden kann.' }
+        updatesWarn: 'LGs Software-Update öffnet sich. Ein Firmware-Update kann Root entfernen und NYX damit: prüfe vorher, ob die neue Firmware gerootet werden kann. Noch nicht auf einem TV getestet: schließt sich Software-Update von selbst oder findet nichts, ist die Sperre evtl. noch aktiv (siehe Seite Update-Sperre).' }
     },
     settingsOpen: function () { load(refreshTop); },
     settingsRows: function () {

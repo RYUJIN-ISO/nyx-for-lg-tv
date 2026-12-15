@@ -49,6 +49,13 @@ upgrade to webOS 26 although the block was on:
 
 ## Updating on purpose
 
+> **Not tested on a TV yet.** Locking is tested (LG G4, webOS 10.3: servers
+> blocked, settings off, the Re:New upgrade screen closed 0.23 s after it
+> appeared). Opening it for an update is not. If LG's Software Update closes
+> by itself or finds no update while it should be open, check
+> `ssh <tv> sh /var/lib/webosbrew/update-lock.sh status` (should say `open`),
+> look at `/tmp/update-guard.log`, and please report it.
+
 1. Check that the new firmware can still be rooted (Homebrew Channel's issues,
    [rootmy.tv](https://rootmy.tv)). If it can't, updating ends root and NYX.
 2. NYX, Settings, **System Updates**, confirm. LG's Software Update opens;
