@@ -21,6 +21,7 @@
 | [Privacy lock](modules/privacy-lock.md) | LG's ad, tracking and ACR servers blocked; App Store switch |
 | [Tracking services](modules/tracking-services.md) | LG's tracking services stopped (the exact list) |
 | [App trimming](modules/app-trim.md) | two apps in memory instead of LG's preloads |
+| [DTS as PCM](modules/dts-pcm.md) | DTS as PCM for sound systems that stay silent with DTS; Atmos still passes |
 | [Telnet off](modules/telnet-off.md) | closes the passwordless root shell |
 
 **Inside**

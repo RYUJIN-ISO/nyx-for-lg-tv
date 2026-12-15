@@ -43,7 +43,8 @@ Nothing on the TV changes until you confirm the summary at the end.
 | 11 | Privacy lock | `ADBLOCK` | block list in `/etc/hosts` at every boot, the App Store switch | [page](modules/privacy-lock.md) |
 | 12 | Tracking services | `DEBLOAT` | `debloat.sh`, boot hook `80-debloat` | [page](modules/tracking-services.md) |
 | 13 | App trimming | `APP_TRIM` | `app-trim.sh`, boot hook `85-app-trim` | [page](modules/app-trim.md) |
-| 14 | Telnet off | `TELNET_OFF` | Homebrew's telnet switch | [page](modules/telnet-off.md) |
+| 14 | DTS as PCM | `DTS_PCM` | `dts-pcm.py`, boot hook `88-dts-pcm`, its switch in Features | [page](modules/dts-pcm.md) |
+| 15 | Telnet off | `TELNET_OFF` | Homebrew's telnet switch | [page](modules/telnet-off.md) |
 
 Items 2 to 9 are parts of NYX and need it. Without NYX but with the
 privacy lock, the small App-Updates app is installed to open the store.

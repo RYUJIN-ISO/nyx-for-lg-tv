@@ -19,7 +19,7 @@ REUSE=0
 
 # Everything that can be chosen, in the order of the checklist. The ones
 # after LAUNCHER up to PRINTS are parts of NYX and need it.
-MODULES="LAUNCHER FRAME PLEX LIGHT HA AVR INPUTS REMOTE PRINTS UPDATE_LOCK ADBLOCK DEBLOAT APP_TRIM TELNET_OFF"
+MODULES="LAUNCHER FRAME PLEX LIGHT HA AVR INPUTS REMOTE PRINTS UPDATE_LOCK ADBLOCK DEBLOAT APP_TRIM DTS_PCM TELNET_OFF"
 PART_OF_HOME="FRAME PLEX LIGHT HA AVR INPUTS REMOTE PRINTS"
 
 label() {
@@ -37,12 +37,14 @@ label() {
         ADBLOCK)    echo "Privacy lock: block LG's ad, tracking and ACR servers on the TV (locks the LG Store;" ;;
         DEBLOAT)    echo "Stop LG's tracking and profiling background services" ;;
         APP_TRIM)   echo "Keep only the current and previous app in memory (faster)" ;;
+        DTS_PCM)    echo "DTS as PCM: only if your soundbar or receiver on HDMI (e)ARC stays silent with DTS" ;;
         TELNET_OFF) echo "Turn off the passwordless root telnet that rooting leaves open" ;;
     esac
 }
 # Second lines for the checklist (where one line isn't enough).
 label2() {
     case $1 in
+        DTS_PCM) echo "(while DTS plays the TV sends PCM; Dolby Atmos still passes through; a switch in Features)" ;;
         UPDATE_LOCK) echo "\"Block system updates\"; a System Updates switch in NYX opens them until restart)" ;;
         ADBLOCK) echo "an App Store switch opens it until you leave it). Skip it with a Pi-hole or similar." ;;
     esac
@@ -138,7 +140,7 @@ ON_TV=$(installed_modules)
 if [ -f "$CONF" ]; then
     : "${FRAME:=$LAUNCHER}" "${PLEX:=$LAUNCHER}"
     # The update lock came later; it protects root, so it is on unless chosen off.
-    : "${UPDATE_LOCK:=y}"
+    : "${UPDATE_LOCK:=y}" "${DTS_PCM:=n}"
     if [ -z "$AVR" ]; then
         AVR=n
         tv "grep -q '\"avrButton\": *true' $DATA/config.json" 2>/dev/null && AVR=y
@@ -184,6 +186,7 @@ UPDATE_LOCK=$UPDATE_LOCK
 ADBLOCK=$ADBLOCK
 DEBLOAT=$DEBLOAT
 APP_TRIM=$APP_TRIM
+DTS_PCM=$DTS_PCM
 TELNET_OFF=$TELNET_OFF
 SET_HOME=${SET_HOME:-n}
 LANGUAGE=${LANGUAGE:-en}
@@ -225,6 +228,7 @@ for m in $REMOVE; do
         ADBLOCK)  remove_adblock ;;
         DEBLOAT)  remove_debloat ;;
         APP_TRIM) remove_app_trim ;;
+        DTS_PCM)  remove_dts_pcm ;;
     esac
 done
 # The App-Updates app is only for a privacy lock without NYX.
@@ -242,6 +246,7 @@ if [ "$LAUNCHER" = y ]; then
     [ "$LIGHT" = y ]  && mods="$mods hue"
     [ "$ADBLOCK" = y ] && mods="$mods store"
     [ "$UPDATE_LOCK" = y ] && mods="$mods updates"
+    [ "$DTS_PCM" = y ] && mods="$mods dtspcm"
     [ "$FRAME" = y ]  && mods="$mods frame"
     [ "$HA" = y ]     && mods="$mods ha"
     [ "$AVR" = y ]    && mods="$mods avr"
@@ -415,6 +420,13 @@ if [ "$APP_TRIM" = y ]; then
     put tv/init.d/85-app-trim "$WB/init.d/85-app-trim" 755
     # app-trim.sh refuses to start a second copy on its own.
     tv "setsid sh $WB/app-trim.sh > /tmp/app-trim.log 2>&1 < /dev/null &"
+fi
+
+if [ "$DTS_PCM" = y ]; then
+    say "DTS as PCM"
+    put tv/dts-pcm.py "$WB/dts-pcm.py" 755
+    put tv/init.d/88-dts-pcm "$WB/init.d/88-dts-pcm" 755
+    tv "python3 $WB/dts-pcm.py start"
 fi
 
 if [ "$TELNET_OFF" = y ]; then

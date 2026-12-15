@@ -65,7 +65,7 @@ EOF
 }
 
 # NYX's modules in the order they appear (Settings rows, top buttons).
-HOME_MODULES="remote plex hue ha store updates frame avr inputs"
+HOME_MODULES="remote plex hue ha store updates frame avr inputs dtspcm"
 
 # stage_home <out dir> <module...>: NYX with only these modules, ready
 # for install_app. modules/<m>/<m>.js and <m>.css are joined into modules.js
@@ -141,7 +141,8 @@ installed_modules() {
         t INPUTS $APPS_DIR/$INPUTS_APP
         t REMOTE $WB/init.d/86-remote-mapper; t UPDATE_LOCK $WB/init.d/55-update-lock
         t ADBLOCK $WB/init.d/60-lg-ad-block
-        t DEBLOAT $WB/init.d/80-debloat; t APP_TRIM $WB/init.d/85-app-trim; true"
+        t DEBLOAT $WB/init.d/80-debloat; t APP_TRIM $WB/init.d/85-app-trim
+        t DTS_PCM $WB/init.d/88-dts-pcm; true"
 }
 
 remove_app() {
@@ -198,6 +199,11 @@ remove_adblock() {
 remove_update_lock() {
     tv "[ -f $WB/update-lock.sh ] && sh $WB/update-lock.sh remove
         rm -f $WB/init.d/55-update-lock $WB/update-lock.sh $WB/update-guard.py; true"
+}
+# Stops the watcher and puts the sound setting back if it is still its PCM.
+remove_dts_pcm() {
+    tv "[ -f $WB/dts-pcm.py ] && python3 $WB/dts-pcm.py disable > /dev/null
+        rm -f $WB/init.d/88-dts-pcm $WB/dts-pcm.py $WB/dts-pcm.disabled $WB/dts-pcm.saved; true"
 }
 remove_debloat() {
     tv "[ -f $WB/debloat.sh ] && sh $WB/debloat.sh lift > /dev/null 2>&1
