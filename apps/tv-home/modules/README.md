@@ -25,6 +25,7 @@ config either way; the core keeps config keys it doesn't know.
 | `frame` | Picture Frame card and settings, screensaver guard | `tv/init.d/87-frame-saver` |
 | `avr` | AV receiver button (its switch is `config.avrButton`) | – |
 | `inputs` | Inputs menu: AI button switch, Remote Buttons action | `apps/inputs-overlay` |
+| `dtspcm` | DTS as PCM: its Features switch is the watcher on the TV | `tv/dts-pcm.py`, `tv/init.d/88-dts-pcm` |
 
 The order of `HOME_MODULES` in `lib/common.sh` is the order of their rows in
 Settings and of their top buttons.

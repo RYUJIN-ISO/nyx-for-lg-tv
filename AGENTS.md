@@ -57,6 +57,7 @@ the **recommended** preset. They map to the keys in `setup.conf`:
 | ...does anyone use **voice search** with the mic button? (y keeps it) | `KEEP_VOICE` | n |
 | ...do they use the **LG ThinQ app, Google Home or Alexa** with the TV? (y keeps it) | `KEEP_SMARTHOME` | n |
 | Keep only the current and previous app in memory (faster)? | `APP_TRIM` | y |
+| Does their soundbar or receiver on HDMI (e)ARC stay silent with DTS (but Dolby works)? | `DTS_PCM` | n |
 | Turn off the passwordless root telnet? | `TELNET_OFF` | y |
 | With NYX: should it replace LG's home completely (Home button, after power on)? | `SET_HOME` | y |
 | With NYX: English or German? | `LANGUAGE` | en |

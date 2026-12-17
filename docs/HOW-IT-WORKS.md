@@ -29,6 +29,7 @@ is in two places, plus `/tmp` for things that should vanish at reboot:
 | `/var/lib/webosbrew/lg-ad-block-hosts.txt`, `store-mode.sh` | block list, store switch | privacy lock |
 | `/var/lib/webosbrew/debloat.sh`, `debloat.conf`, `debloat-stub` | service block | tracking services |
 | `/var/lib/webosbrew/app-trim.sh` | app watcher | app trimming |
+| `/var/lib/webosbrew/dts-pcm.py`, `dts-pcm.saved`, `dts-pcm.disabled` | DTS watcher, saved sound setting, its switch | DTS as PCM |
 | `/var/webos-profile/override/atvhome_profile.json` | makes NYX the home app after boot | NYX |
 | `/var/luna/preferences/webosbrew_telnet_disabled` | Homebrew's telnet switch | telnet off |
 
@@ -49,6 +50,7 @@ script here returns at once and does its slow work in the background:
 | `85-app-trim` | after 60 s, starts the app watcher (`app-trim.sh`) | app trimming |
 | `86-remote-mapper` | after 20 s, puts the key filter back (`remote-mapper.sh apply`) | Remote Buttons |
 | `87-frame-saver` | after 30 s, starts the screensaver guard (`framesaver.py`) | Picture Frame |
+| `88-dts-pcm` | starts the DTS watcher (`dts-pcm.py`) unless it is switched off | DTS as PCM |
 
 ## Replacing the home screen
 

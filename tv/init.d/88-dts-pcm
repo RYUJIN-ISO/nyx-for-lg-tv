@@ -1,0 +1,5 @@
+#!/bin/sh
+# DTS as PCM (tv/dts-pcm.py): starts the watcher in the background unless it
+# was switched off (dts-pcm.disabled). Returns at once.
+[ -f /var/lib/webosbrew/dts-pcm.py ] && python3 /var/lib/webosbrew/dts-pcm.py start
+exit 0

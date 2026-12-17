@@ -20,6 +20,7 @@ remove_adblock
 remove_update_lock
 remove_debloat
 remove_app_trim
+remove_dts_pcm
 say "removing Plex and Hue helpers and the Inputs menu"
 remove_plex
 remove_light
