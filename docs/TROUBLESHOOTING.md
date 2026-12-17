@@ -16,8 +16,16 @@ are there: `ssh <tv> ls /var/lib/webosbrew/init.d`, and see
 ## LG's home screen shows instead of NYX
 
 Run `./install.sh --yes` again: it sets NYX as the home app (with
-`SET_HOME=y`). After an LG firmware update, check that Homebrew Channel's
-**Block system updates** is still on.
+`SET_HOME=y`). After an LG firmware update, check that root and the
+[update lock](modules/update-lock.md) are still there
+(`ssh <tv> sh /var/lib/webosbrew/update-lock.sh status` says `locked`).
+
+## The TV keeps asking to update
+
+Install the [update lock](modules/update-lock.md) (`UPDATE_LOCK=y`). If it is
+installed: `ssh <tv> sh /var/lib/webosbrew/update-lock.sh status` should say
+`locked`, and `/tmp/update-guard.log` lists update screens it closed. A prompt
+right after the App Store switch was used goes away with the next restart.
 
 ## Voice search, casting or an input stopped working
 

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Update lock (tv/update-lock.sh): blocks LG's update servers before the
+# privacy lock (60) adds its list, then sets LG's update settings in the
+# background. Returns at once.
+[ -f /var/lib/webosbrew/update-lock.sh ] && sh /var/lib/webosbrew/update-lock.sh boot
+exit 0

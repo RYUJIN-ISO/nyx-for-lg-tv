@@ -23,7 +23,7 @@ The features that are modules have their own pages: [Picture Frame](modules/pict
 
 | Button | What it does |
 |---|---|
-| **Settings** (gear) | Language, Look, Features (and App Store with the privacy lock) |
+| **Settings** (gear) | Language, Look, Features (and App Store with the privacy lock, System Updates with the update lock) |
 | **Light** (bulb) | With [Home Assistant lights](modules/home-assistant.md): one press the Movie scene, the next Relaxed (glows while Movie is on). With [Philips Hue](modules/hue.md): cinema scene on / back; hold OK: rooms and lights |
 | **AV Receiver** (speaker) | With the [AV receiver button](modules/av-receiver.md): sound to the receiver on HDMI eARC |
 
@@ -51,6 +51,7 @@ same style.
 | **Look** | How the home screen looks (below) |
 | **Features** | Every module installed on this TV (below) |
 | **App Store** | Only with the [privacy lock](modules/privacy-lock.md): opens LG's store, locks again when you leave it |
+| **System Updates** | Only with the [update lock](modules/update-lock.md): allows LG's firmware updates until the TV restarts (asks first) and opens LG's Software Update |
 
 <img src="images/settings.jpg" alt="Settings: the rows on the left, a preview of the selected one on the right" width="720">
 

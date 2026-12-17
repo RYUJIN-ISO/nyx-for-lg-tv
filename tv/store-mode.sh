@@ -10,9 +10,13 @@
 # A reboot also restores everything: /tmp is wiped and the init.d hooks re-block.
 # Also lifts / re-applies the background-service block (debloat.sh) if the TV
 # has it, since the Store and updates may need LG's services.
+# With the update lock (update-lock.sh) the firmware stays locked meanwhile:
+# the update servers the Store doesn't need stay blocked (its guard closes
+# LG's update screens), and closing re-sets LG's update settings.
 
 BAK=/tmp/hosts.storemode
 DEBLOAT=/var/lib/webosbrew/debloat.sh
+UPDATE_LOCK=/var/lib/webosbrew/update-lock.sh
 TIMER_PID=/tmp/storemode.pid
 WATCH_PID=/tmp/storemode-watch.pid
 STORE_APP=com.webos.app.discovery
@@ -44,6 +48,7 @@ on)
     awk -v m="$MARK" 'index($0, m) == 1 { exit } { print }' "$BAK" > /tmp/hosts.stock
     cat /tmp/hosts.stock > /etc/hosts
     rm -f /tmp/hosts.stock
+    [ -f "$UPDATE_LOCK" ] && sh "$UPDATE_LOCK" store
     stop_timer
     echo $(( $(date +%s) + TIMEOUT )) > "$DEADLINE"
     setsid sh "$0" timer > /dev/null 2>&1 < /dev/null &
@@ -57,6 +62,7 @@ off)
         cat "$BAK" > /etc/hosts
         rm -f "$BAK"
     fi
+    [ -f "$UPDATE_LOCK" ] && setsid sh "$UPDATE_LOCK" scrub > /dev/null 2>&1 < /dev/null &
     [ -f "$DEBLOAT" ] && setsid sh "$DEBLOAT" apply > /dev/null 2>&1 < /dev/null &
     echo blocked
     ;;

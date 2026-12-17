@@ -15,10 +15,12 @@ case "$a" in [Yy]*) ;; *) exit 0 ;; esac
 # Every module, whether it is on the TV or not (each step skips what is missing).
 say "removing the remote button mapper"
 remove_remote
-say "removing the privacy lock, background service block and app trimming"
+say "removing the privacy lock, update lock, background service block and app trimming"
 remove_adblock
+remove_update_lock
 remove_debloat
 remove_app_trim
+remove_dts_pcm
 say "removing Plex and Hue helpers and the Inputs menu"
 remove_plex
 remove_light

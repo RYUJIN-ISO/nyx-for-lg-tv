@@ -52,14 +52,19 @@ Settings, **App Store** (and the App-Updates app on TVs without NYX):
    watcher runs `store-mode.sh off`, which restores both. So do the timer, a
    2nd press of App-Updates, and a reboot.
 
+With the [update lock](update-lock.md), the update servers the store doesn't
+need stay blocked while it is open, and leaving it sets LG's update settings
+again.
+
 `store-mode.sh status` prints `blocked` or `open <seconds left>`.
 
 ## How it works
 
-`/etc` is read only on webOS, but Homebrew Channel puts a writable
-`/etc/hosts` in place at every boot (its marker line: "This file is
-dynamically regenerated on boot by webosbrew"). Homebrew then runs
-`init.d/60-lg-ad-block`, which appends the list (instant). So the block lives
+`/etc` is read only on webOS. At every boot the [update lock](update-lock.md)
+(`init.d/55-update-lock`) or Homebrew Channel's "Block system updates" puts a
+writable copy of `/etc/hosts` in place, with the marker line "This file is
+dynamically regenerated on boot by webosbrew"; without either,
+`init.d/60-lg-ad-block` does it itself. It then appends the list (instant). So the block lives
 only until the next boot, and is added again each time; nothing in LG's file
 system changes.
 

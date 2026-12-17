@@ -39,10 +39,12 @@ Nothing on the TV changes until you confirm the summary at the end.
 | 7 | Inputs menu | `INPUTS` | the overlay app `com.iso.inputs`, its switch in NYX | [page](modules/inputs.md) |
 | 8 | Remote buttons | `REMOTE` | the key filter in `/var/lib/webosbrew/remote-mapper/`, boot hook `86-remote-mapper` | [page](modules/remote-buttons.md) |
 | 9 | Museum prints | `PRINTS` | 16 public-domain paintings as wallpapers (about 49 MB) | [credits](../prints/CREDITS.md) |
-| 10 | Privacy lock | `ADBLOCK` | block list in `/etc/hosts` at every boot, the App Store switch | [page](modules/privacy-lock.md) |
-| 11 | Tracking services | `DEBLOAT` | `debloat.sh`, boot hook `80-debloat` | [page](modules/tracking-services.md) |
-| 12 | App trimming | `APP_TRIM` | `app-trim.sh`, boot hook `85-app-trim` | [page](modules/app-trim.md) |
-| 13 | Telnet off | `TELNET_OFF` | Homebrew's telnet switch | [page](modules/telnet-off.md) |
+| 10 | Update lock | `UPDATE_LOCK` | `update-lock.sh`, `update-guard.py`, boot hook `55-update-lock`, the System Updates switch | [page](modules/update-lock.md) |
+| 11 | Privacy lock | `ADBLOCK` | block list in `/etc/hosts` at every boot, the App Store switch | [page](modules/privacy-lock.md) |
+| 12 | Tracking services | `DEBLOAT` | `debloat.sh`, boot hook `80-debloat` | [page](modules/tracking-services.md) |
+| 13 | App trimming | `APP_TRIM` | `app-trim.sh`, boot hook `85-app-trim` | [page](modules/app-trim.md) |
+| 14 | DTS as PCM | `DTS_PCM` | `dts-pcm.py`, boot hook `88-dts-pcm`, its switch in Features | [page](modules/dts-pcm.md) |
+| 15 | Telnet off | `TELNET_OFF` | Homebrew's telnet switch | [page](modules/telnet-off.md) |
 
 Items 2 to 9 are parts of NYX and need it. Without NYX but with the
 privacy lock, the small App-Updates app is installed to open the store.
@@ -54,7 +56,7 @@ privacy lock, the small App-Updates app is installed to open the store.
 | `r` | recommended (the default) | all but Philips Hue and the AV receiver button |
 | `e` | everything | all |
 | `p` | Pi-hole user | recommended without the privacy lock (your network already blocks LG's servers) |
-| `m` | minimal | NYX and telnet off |
+| `m` | minimal | NYX, the update lock and telnet off |
 
 The other answers in `setup.conf`: `TV` (the SSH host), `SET_HOME`,
 `LANGUAGE`, `KEEP_VOICE`, `KEEP_SMARTHOME`.
